@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;font-family:system-ui,sans-serif;font-size:14px}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<title>Git ko'rinadigan holda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: bitta ustun, har bo'lim = sahna + buyruq tugmalari + terminal */
+:root{
+  --bg:#f6f7fa; --panel:#ffffff; --panel2:#f1f3f7;
+  --ink:#0f1729; --muted:#64748b; --line:#e3e7ee;
+  --accent:#e2572c;
+  --work:#d97706; --work-bg:#fef3c7;
+  --stage:#7c3aed; --stage-bg:#ede9fe;
+  --save:#059669; --save-bg:#d1fae5;
+  --remote:#2563eb; --remote-bg:#dbeafe;
+  --warn:#dc2626; --warn-bg:#fee2e2;
+  --term-bg:#0d1424; --term-fg:#dbe3f0;
+  --f-disp:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#080d18; --panel:#101828; --panel2:#18212f; --ink:#e6ebf3; --muted:#93a1b5; --line:#1f2a3c;
+  --accent:#ff7a4d;
+  --work:#fbbf24; --work-bg:#3b2a08;
+  --stage:#a78bfa; --stage-bg:#2b2150;
+  --save:#34d399; --save-bg:#0b3a2c;
+  --remote:#60a5fa; --remote-bg:#10294f;
+  --warn:#f87171; --warn-bg:#44161a;
+  --term-bg:#060b15; --term-fg:#dbe3f0;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#080d18; --panel:#101828; --panel2:#18212f; --ink:#e6ebf3; --muted:#93a1b5; --line:#1f2a3c;
+  --accent:#ff7a4d;
+  --work:#fbbf24; --work-bg:#3b2a08;
+  --stage:#a78bfa; --stage-bg:#2b2150;
+  --save:#34d399; --save-bg:#0b3a2c;
+  --remote:#60a5fa; --remote-bg:#10294f;
+  --warn:#f87171; --warn-bg:#44161a;
+  --term-bg:#060b15; --term-fg:#dbe3f0;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 64px}
+
+/* ---------- hero ---------- */
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 48px);padding-bottom:40px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,6vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.lede{font-size:clamp(15px,2.4vw,17px);color:var(--muted);max-width:60ch;margin:0}
+
+/* ---------- bo'lim ---------- */
+section{margin-top:52px}
+.shead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.snum{font-family:var(--f-mono);font-size:13px;font-weight:700;color:var(--accent)}
+h2{font-family:var(--f-disp);font-weight:700;font-size:clamp(20px,3.6vw,26px);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.sdesc{color:var(--muted);font-size:14.5px;margin:0 0 18px;max-width:68ch}
+.sdesc code,.note code,.lede code{font-family:var(--f-mono);font-size:.88em;background:var(--panel2);
+  border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink);white-space:nowrap}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+
+/* ---------- tugmalar ---------- */
+.cmds{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button{font-family:var(--f-mono);font-size:13px;font-weight:700;border-radius:9px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  padding:9px 13px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.alt{font-family:var(--f-body);font-weight:600;color:var(--muted)}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- zonalar ---------- */
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:700px){.zones{grid-template-columns:1fr}}
+.zone{background:var(--panel2);border:1px dashed var(--line);border-radius:13px;padding:12px;min-height:150px;min-width:0}
+.zone h3{font-family:var(--f-disp);font-size:14px;margin:0 0 2px;font-weight:700}
+.zone .zsub{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);margin:0 0 11px;letter-spacing:.02em}
+.z1{border-color:var(--work)}.z1 h3{color:var(--work)}
+.z2{border-color:var(--stage)}.z2 h3{color:var(--stage)}
+.z3{border-color:var(--save)}.z3 h3{color:var(--save)}
+.files{display:flex;flex-direction:column;gap:7px}
+.file{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12.5px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.file span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.s-work .dot{background:var(--work)} .s-work{background:var(--work-bg);border-color:var(--work)}
+.s-stage .dot{background:var(--stage)} .s-stage{background:var(--stage-bg);border-color:var(--stage)}
+.s-save .dot{background:var(--save)} .s-save{background:var(--save-bg);border-color:var(--save)}
+.empty{font-size:12px;color:var(--muted);font-style:italic}
+
+/* ---------- commit tarixi ---------- */
+.hist{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.hlabel{font-family:var(--f-mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin:0 0 10px}
+.track{display:flex;align-items:center;gap:0;overflow-x:auto;padding-bottom:6px}
+.cmt{display:flex;align-items:center;flex:0 0 auto}
+.cmt .ball{width:30px;height:30px;border-radius:50%;background:var(--save);color:#fff;
+  display:grid;place-items:center;font-family:var(--f-mono);font-size:9.5px;font-weight:700;flex:0 0 auto}
+.cmt .link{width:26px;height:2px;background:var(--line);flex:0 0 auto}
+.cmt .msg{font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-left:7px;max-width:130px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop{animation:pop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- terminal ---------- */
+.term{background:var(--term-bg);border-radius:11px;padding:13px 15px;margin-top:14px;
+  font-family:var(--f-mono);font-size:12.5px;line-height:1.65;color:var(--term-fg);
+  min-height:76px;overflow-x:auto;white-space:pre}
+.term .p{color:#64748b}
+.term .g{color:#4ade80}.term .r{color:#f87171}.term .y{color:#fbbf24}.term .b{color:#60a5fa}.term .d{color:#64748b}
+
+/* ---------- push / pull ---------- */
+.repos{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch}
+@media (max-width:700px){.repos{grid-template-columns:1fr}}
+.repo{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0}
+.repo h3{font-family:var(--f-disp);font-size:14px;margin:0 0 2px}
+.repo .zsub{font-family:var(--f-mono);font-size:10.5px;color:var(--muted);margin:0 0 12px}
+.rlocal{border-color:var(--save)} .rlocal h3{color:var(--save)}
+.rremote{border-color:var(--remote)} .rremote h3{color:var(--remote)}
+.wire{display:grid;place-items:center;min-width:54px}
+.wire svg{width:54px;height:34px;overflow:visible}
+@media (max-width:700px){.wire svg{transform:rotate(90deg)}}
+.stack{display:flex;flex-direction:column-reverse;gap:6px;min-height:118px}
+.node{font-family:var(--f-mono);font-size:11.5px;padding:7px 10px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:8px;min-width:0}
+.node b{font-weight:700}
+.node .m{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node.local{border-color:var(--save);background:var(--save-bg)}
+.node.rem{border-color:var(--remote);background:var(--remote-bg)}
+.node.ghost{opacity:.45;border-style:dashed;background:transparent}
+.fly{animation:fly .6s cubic-bezier(.4,0,.2,1)}
+@keyframes fly{from{transform:translateX(-26px);opacity:0}to{transform:none;opacity:1}}
+.flyback{animation:flyback .6s cubic-bezier(.4,0,.2,1)}
+@keyframes flyback{from{transform:translateX(26px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- graf ---------- */
+.graphbox{overflow-x:auto;padding:6px 0}
+.graph{position:relative;height:160px;min-width:520px}
+.graph svg{position:absolute;inset:0;width:100%;height:100%}
+.gnode{position:absolute;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--f-mono);font-size:9.5px;font-weight:700;color:#fff;transform:translate(-50%,-50%);
+  transition:box-shadow .2s}
+.gmain{background:var(--save)} .gfeat{background:var(--stage)} .gmerge{background:var(--accent)}
+.glabel{position:absolute;transform:translateY(-50%);font-family:var(--f-mono);font-size:11px;
+  font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.lmain{background:var(--save-bg);color:var(--save);border:1px solid var(--save)}
+.lfeat{background:var(--stage-bg);color:var(--stage);border:1px solid var(--stage)}
+.head{position:absolute;transform:translate(-50%,-50%);font-family:var(--f-mono);font-size:9.5px;
+  font-weight:700;background:var(--ink);color:var(--bg);padding:2px 7px;border-radius:20px;white-space:nowrap;
+  transition:left .45s cubic-bezier(.4,0,.2,1),top .45s cubic-bezier(.4,0,.2,1)}
+
+/* ---------- konflikt ---------- */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pip{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);
+  font-family:var(--f-mono);font-size:11px;font-weight:700;color:var(--muted);display:grid;place-items:center;
+  cursor:pointer;transition:all .18s}
+.pip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.stage2{min-height:230px}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.stitle{font-family:var(--f-disp);font-size:16px;font-weight:700;margin:0 0 6px}
+.sbody{color:var(--muted);font-size:14px;margin:0 0 14px;max-width:62ch}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.code{background:var(--term-bg);color:var(--term-fg);border-radius:10px;padding:12px 14px;
+  font-family:var(--f-mono);font-size:12.5px;line-height:1.7;overflow-x:auto;white-space:pre;min-width:0}
+.code .hl{background:rgba(248,113,113,.22);display:block}
+.code .ok{background:rgba(74,222,128,.18);display:block}
+.cap{font-family:var(--f-mono);font-size:11px;color:var(--muted);margin:0 0 7px;letter-spacing:.03em}
+
+/* ---------- shpargalka ---------- */
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.cc h3{font-family:var(--f-disp);font-size:14px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);min-width:0}
+.row:last-child{border-bottom:none}
+.row code{font-family:var(--f-mono);font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row em{font-style:normal;color:var(--muted);font-size:12px;text-align:right;flex:0 0 auto}
+
+.note{display:flex;gap:10px;background:var(--panel2);border-left:3px solid var(--accent);
+  border-radius:0 10px 10px 0;padding:12px 14px;margin-top:14px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--ink)}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="eyebrow">Git va GitHub · amaliy dars</p>
+  <h1>Buyruqni bosing — nima bo'lishini ko'ring</h1>
+  <p class="lede">Git o'rganishdagi asosiy qiyinchilik — buyruq nima qilayotgani ko'rinmaydi. Bu sahifada hammasi ko'rinadi: fayl qayerga ketdi, commit qayerda turibdi, branch qanday ajraldi. Har bir tugmani bosib, natijani kuzating.</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <div class="shead"><span class="snum">01</span><h2>Uchta zona</h2></div>
+  <p class="sdesc">Git'da fayl uchta joydan o'tadi. Ko'pchilik shu yerda adashadi: <code>add</code> va <code>commit</code> nega ikkita alohida buyruq? Chunki ular ikki xil zonaga ko'chiradi.</p>
+
+  <div class="panel">
+    <div class="zones">
+      <div class="zone z1">
+        <h3>Ish papkasi</h3>
+        <p class="zsub">Working Directory</p>
+        <div class="files" id="z1"></div>
+      </div>
+      <div class="zone z2">
+        <h3>Tayyorlash</h3>
+        <p class="zsub">Staging Area</p>
+        <div class="files" id="z2"></div>
+      </div>
+      <div class="zone z3">
+        <h3>Saqlangan tarix</h3>
+        <p class="zsub">Repository</p>
+        <div class="files" id="z3"></div>
+      </div>
+    </div>
+
+    <div class="cmds">
+      <button id="b-edit">faylni o'zgartirish</button>
+      <button id="b-add">git add .</button>
+      <button id="b-commit">git commit -m "..."</button>
+      <button id="b-status" class="alt">git status</button>
+      <button id="b-reset1" class="alt">boshidan</button>
+    </div>
+
+    <div class="term" id="t1"></div>
+
+    <div class="hist">
+      <p class="hlabel">Commit tarixi · git log</p>
+      <div class="track" id="hist1"><span class="empty">Hali bitta ham commit yo'q</span></div>
+    </div>
+  </div>
+
+  <div class="note"><div><b>Nega ikki qadam?</b> Siz 10 ta faylni o'zgartirgan bo'lishingiz mumkin, lekin faqat 3 tasi bitta ishga tegishli. <code>git add</code> bilan o'sha 3 tasini tanlaysiz, keyin ularni alohida commit qilasiz. Tarix toza bo'ladi.</div></div>
+</section>
+
+<!-- 2 -->
+<section>
+  <div class="shead"><span class="snum">02</span><h2>Kompyuteringiz va GitHub</h2></div>
+  <p class="sdesc">Commit qilganingizda hech narsa internetga ketmaydi — hammasi kompyuteringizda qoladi. GitHub'ga yuborish alohida buyruq: <code>git push</code>.</p>
+
+  <div class="panel">
+    <div class="repos">
+      <div class="repo rlocal">
+        <h3>Kompyuteringiz</h3>
+        <p class="zsub">local · main</p>
+        <div class="stack" id="local"></div>
+      </div>
+      <div class="wire">
+        <svg viewBox="0 0 54 34" aria-hidden="true">
+          <path id="wirePath" d="M4 17 H50" stroke="var(--line)" stroke-width="2" fill="none"/>
+          <circle id="pkt" r="5" fill="var(--accent)" opacity="0"/>
+        </svg>
+      </div>
+      <div class="repo rremote">
+        <h3>GitHub</h3>
+        <p class="zsub">origin/main</p>
+        <div class="stack" id="remote"></div>
+      </div>
+    </div>
+
+    <div class="cmds">
+      <button id="b-lcommit">git commit</button>
+      <button id="b-push">git push</button>
+      <button id="b-pull">git pull</button>
+      <button id="b-mate" class="alt">hamkor commit qildi</button>
+      <button id="b-reset2" class="alt">boshidan</button>
+    </div>
+
+    <div class="term" id="t2"></div>
+  </div>
+
+  <div class="note"><div><b>Sinab ko'ring:</b> «hamkor commit qildi» ni bosing, keyin darhol <code>git push</code> qiling. Git rad etadi — chunki GitHub'da sizda yo'q commit bor. Avval <code>git pull</code>, keyin <code>push</code>. Bu xato har kuni uchraydi.</div></div>
+</section>
+
+<!-- 3 -->
+<section>
+  <div class="shead"><span class="snum">03</span><h2>Branch va merge</h2></div>
+  <p class="sdesc">Branch — tarixning yon shoxi. Yangi funksiyani asosiy koddan ajratib yozasiz, tayyor bo'lgach qaytarib qo'shasiz. <code>main</code> hech qachon buzilmaydi.</p>
+
+  <div class="panel">
+    <div class="graphbox">
+      <div class="graph" id="graph">
+        <svg id="glines" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <div class="cmds">
+      <button id="b-gcommit">git commit</button>
+      <button id="b-branch">git switch -c feature</button>
+      <button id="b-tomain">git switch main</button>
+      <button id="b-merge">git merge feature</button>
+      <button id="b-reset3" class="alt">boshidan</button>
+    </div>
+
+    <div class="term" id="t3"></div>
+  </div>
+
+  <div class="note"><div><b>Tartib:</b> <code>switch -c feature</code> → bir necha commit → <code>switch main</code> → <code>merge feature</code>. Ikkala shox birlashganda <span style="color:var(--accent);font-weight:600">to'q sariq</span> merge commit paydo bo'ladi.</div></div>
+</section>
+
+<!-- 4 -->
+<section>
+  <div class="shead"><span class="snum">04</span><h2>Konflikt</h2></div>
+  <p class="sdesc">Ikki kishi bitta qatorni boshqacha yozsa, Git qaysi biri to'g'riligini bilmaydi va sizdan so'raydi. Qo'rqinchli ko'rinadi, lekin yechimi oddiy.</p>
+
+  <div class="panel">
+    <div class="steps" id="pips"></div>
+    <div class="stage2" id="cstage"></div>
+    <div class="cmds">
+      <button id="b-prev" class="alt">← orqaga</button>
+      <button id="b-next" class="go">keyingi →</button>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section>
+  <div class="shead"><span class="snum">05</span><h2>Kundalik buyruqlar</h2></div>
+  <p class="sdesc">Amalda ishlatiladigan hammasi shu yerda. Qolganini kerak bo'lganda qidirasiz.</p>
+
+  <div class="cheat">
+    <div class="panel cc">
+      <h3>Boshlash</h3>
+      <div class="row"><code>git init</code><em>yangi repo</em></div>
+      <div class="row"><code>git clone &lt;url&gt;</code><em>nusxa olish</em></div>
+      <div class="row"><code>git config --global user.name</code><em>ism</em></div>
+      <div class="row"><code>git config --global user.email</code><em>pochta</em></div>
+    </div>
+    <div class="panel cc">
+      <h3>Kundalik</h3>
+      <div class="row"><code>git status</code><em>holat</em></div>
+      <div class="row"><code>git add .</code><em>hammasini tayyorlash</em></div>
+      <div class="row"><code>git commit -m "..."</code><em>saqlash</em></div>
+      <div class="row"><code>git log --oneline</code><em>tarix</em></div>
+      <div class="row"><code>git diff</code><em>nima o'zgardi</em></div>
+    </div>
+    <div class="panel cc">
+      <h3>GitHub</h3>
+      <div class="row"><code>git remote add origin &lt;url&gt;</code><em>ulash</em></div>
+      <div class="row"><code>git push -u origin main</code><em>birinchi yuborish</em></div>
+      <div class="row"><code>git push</code><em>yuborish</em></div>
+      <div class="row"><code>git pull</code><em>olish</em></div>
+    </div>
+    <div class="panel cc">
+      <h3>Branch</h3>
+      <div class="row"><code>git branch</code><em>ro'yxat</em></div>
+      <div class="row"><code>git switch -c &lt;nom&gt;</code><em>yaratib o'tish</em></div>
+      <div class="row"><code>git switch main</code><em>o'tish</em></div>
+      <div class="row"><code>git merge &lt;nom&gt;</code><em>qo'shish</em></div>
+    </div>
+    <div class="panel cc">
+      <h3>Qaytarish</h3>
+      <div class="row"><code>git restore &lt;fayl&gt;</code><em>o'zgarishni bekor</em></div>
+      <div class="row"><code>git restore --staged &lt;fayl&gt;</code><em>add'ni bekor</em></div>
+      <div class="row"><code>git commit --amend</code><em>oxirgisini tuzatish</em></div>
+      <div class="row"><code>git revert &lt;hash&gt;</code><em>commitni bekor</em></div>
+    </div>
+    <div class="panel cc">
+      <h3>Esda tuting</h3>
+      <div class="row"><code>commit ≠ push</code><em>ikki alohida ish</em></div>
+      <div class="row"><code>pull</code><em>push'dan oldin</em></div>
+      <div class="row"><code>.gitignore</code><em>birinchi commitgacha</em></div>
+      <div class="row"><code>main</code><em>to'g'ridan-to'g'ri yozmang</em></div>
+    </div>
+  </div>
+</section>
+
+<footer>Frontend kursi · Git va GitHub darsi. Buyruqlarni o'z kompyuteringizda ham takrorlab ko'ring — bu sahifa faqat ko'rsatadi, o'rgatmaydi.</footer>
+</div>
+
+<script>
+"use strict";
+var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function term(id, lines){
+  var t=document.getElementById(id); t.innerHTML="";
+  lines.forEach(function(l){ t.insertAdjacentHTML("beforeend", l+"\n"); });
+}
+function hash(){ var c="0123456789abcdef", s=""; for(var i=0;i<7;i++) s+=c[Math.floor(Math.random()*16)]; return s; }
+
+/* ============ 1 · ZONALAR ============ */
+var FILE_POOL = ["index.html","style.css","script.js","README.md","header.css"];
+var z = { work:[], stage:[], saved:[], commits:[], n:0 };
+
+function drawZones(){
+  var map = {z1:["work","s-work"], z2:["stage","s-stage"], z3:["saved","s-save"]};
+  Object.keys(map).forEach(function(id){
+    var box=document.getElementById(id), key=map[id][0], cls=map[id][1];
+    box.innerHTML="";
+    if(!z[key].length){ box.appendChild(el("p","empty", id==="z3"?"Hali saqlanmagan":"Bo'sh")); return; }
+    z[key].forEach(function(f){
+      var c=el("div","file "+cls,'<i class="dot"></i><span>'+f+'</span>');
+      if(!RM) c.classList.add("pop");
+      box.appendChild(c);
+    });
+  });
+  document.getElementById("b-add").disabled = z.work.length===0;
+  document.getElementById("b-commit").disabled = z.stage.length===0;
+}
+function drawHist(){
+  var h=document.getElementById("hist1");
+  h.innerHTML="";
+  if(!z.commits.length){ h.appendChild(el("span","empty","Hali bitta ham commit yo'q")); return; }
+  z.commits.forEach(function(c,i){
+    var w=el("div","cmt");
+    if(i>0) w.appendChild(el("i","link"));
+    var b=el("div","ball",c.id);
+    if(i===z.commits.length-1 && !RM) b.classList.add("pop");
+    w.appendChild(b);
+    if(i===z.commits.length-1) w.appendChild(el("span","msg",c.msg));
+    h.appendChild(w);
+  });
+  h.scrollLeft = h.scrollWidth;
+}
+document.getElementById("b-edit").onclick=function(){
+  var left = FILE_POOL.filter(function(f){ return z.work.indexOf(f)<0 && z.stage.indexOf(f)<0; });
+  if(!left.length){ term("t1",['<span class="d">Hamma fayl allaqachon o\'zgartirilgan.</span>']); return; }
+  var f=left[0]; z.work.push(f); drawZones();
+  term("t1",['<span class="p">$</span> <span class="d">// '+f+' faylini tahrirladingiz</span>',
+             '<span class="y">'+f+'</span> <span class="d">ish papkasida o\'zgargan holatda</span>']);
+};
+document.getElementById("b-add").onclick=function(){
+  var moved=z.work.slice(); z.stage=z.stage.concat(z.work); z.work=[]; drawZones();
+  term("t1",['<span class="p">$</span> git add .',
+             '<span class="d">'+moved.length+' ta fayl tayyorlash zonasiga o\'tdi:</span>',
+             '  <span class="stage-c" style="color:#a78bfa">'+moved.join("  ")+'</span>']);
+};
+document.getElementById("b-commit").onclick=function(){
+  z.n++;
+  var msg=["birinchi versiya","sarlavha qo'shildi","stil tuzatildi","tugma ishlaydi","README yangilandi"][(z.n-1)%5];
+  var moved=z.stage.slice();
+  moved.forEach(function(f){ if(z.saved.indexOf(f)<0) z.saved.push(f); });
+  z.stage=[]; z.commits.push({id:hash(),msg:msg});
+  drawZones(); drawHist();
+  term("t1",['<span class="p">$</span> git commit -m "'+msg+'"',
+             '<span class="g">[main '+z.commits[z.commits.length-1].id+']</span> '+msg,
+             ' <span class="d">'+moved.length+' files changed</span>',
+             '<span class="d">Tarixga yozildi. Internetga hali yuborilmadi.</span>']);
+};
+document.getElementById("b-status").onclick=function(){
+  var L=['<span class="p">$</span> git status','<span class="d">On branch main</span>'];
+  if(z.stage.length){ L.push('<span class="d">Changes to be committed:</span>');
+    z.stage.forEach(function(f){ L.push('  <span class="g">modified:   '+f+'</span>'); }); }
+  if(z.work.length){ L.push('<span class="d">Changes not staged for commit:</span>');
+    z.work.forEach(function(f){ L.push('  <span class="r">modified:   '+f+'</span>'); }); }
+  if(!z.stage.length && !z.work.length) L.push('<span class="g">nothing to commit, working tree clean</span>');
+  term("t1",L);
+};
+document.getElementById("b-reset1").onclick=function(){
+  z={work:[],stage:[],saved:[],commits:[],n:0}; drawZones(); drawHist();
+  term("t1",['<span class="d">Boshidan. «faylni o\'zgartirish» tugmasidan boshlang.</span>']);
+};
+
+/* ============ 2 · PUSH / PULL ============ */
+var r = { local:[], remote:[], n:0, m:0 };
+function node(c, cls, extra){
+  return el("div","node "+cls+(extra?" "+extra:""), '<b>'+c.id+'</b><span class="m">'+c.msg+'</span>');
+}
+function drawRepos(anim){
+  var L=document.getElementById("local"), R=document.getElementById("remote");
+  L.innerHTML=""; R.innerHTML="";
+  if(!r.local.length) L.appendChild(el("p","empty","Bo'sh"));
+  if(!r.remote.length) R.appendChild(el("p","empty","Bo'sh"));
+  r.local.forEach(function(c){
+    var pushed = r.remote.some(function(x){return x.id===c.id;});
+    L.appendChild(node(c, pushed?"local":"local", pushed?"":""));
+  });
+  r.remote.forEach(function(c){
+    var have = r.local.some(function(x){return x.id===c.id;});
+    var n=node(c,"rem", have?"":"");
+    if(anim==="push" && !RM) n.classList.add("fly");
+    R.appendChild(n);
+  });
+  if(anim==="pull" && !RM){
+    Array.prototype.forEach.call(L.children,function(n){ n.classList.add("flyback"); });
+  }
+}
+function packet(dir){
+  if(RM) return;
+  var p=document.getElementById("pkt");
+  p.animate([{opacity:0,transform:"translateX("+(dir>0?4:50)+"px) translateY(17px)"},
+             {opacity:1,offset:.2},{opacity:1,offset:.8},
+             {opacity:0,transform:"translateX("+(dir>0?50:4)+"px) translateY(17px)"}],
+            {duration:620,easing:"cubic-bezier(.4,0,.2,1)"});
+}
+document.getElementById("b-lcommit").onclick=function(){
+  r.n++; var c={id:hash(),msg:"ish "+r.n};
+  r.local.push(c); drawRepos();
+  term("t2",['<span class="p">$</span> git commit -m "ish '+r.n+'"',
+             '<span class="g">[main '+c.id+']</span> ish '+r.n,
+             '<span class="d">Kompyuteringizda saqlandi. GitHub hali bilmaydi.</span>']);
+};
+document.getElementById("b-mate").onclick=function(){
+  r.m++; var c={id:hash(),msg:"hamkor "+r.m};
+  r.remote.push(c); drawRepos();
+  term("t2",['<span class="d">// Hamkoringiz GitHub\'ga yangi commit yubordi</span>',
+             '<span class="b">origin/main</span> <span class="d">endi sizdan oldinda</span>']);
+};
+document.getElementById("b-push").onclick=function(){
+  var ahead = r.remote.filter(function(c){ return !r.local.some(function(x){return x.id===c.id;}); });
+  if(ahead.length){
+    term("t2",['<span class="p">$</span> git push',
+               '<span class="r">! [rejected]        main -> main (fetch first)</span>',
+               '<span class="r">error: failed to push some refs</span>',
+               '<span class="y">hint:</span> <span class="d">GitHub\'da sizda yo\'q commit bor. Avval git pull qiling.</span>']);
+    return;
+  }
+  var neu = r.local.filter(function(c){ return !r.remote.some(function(x){return x.id===c.id;}); });
+  if(!neu.length){ term("t2",['<span class="p">$</span> git push','<span class="d">Everything up-to-date</span>']); return; }
+  packet(1);
+  neu.forEach(function(c){ r.remote.push(c); });
+  setTimeout(function(){ drawRepos("push"); }, RM?0:260);
+  term("t2",['<span class="p">$</span> git push',
+             '<span class="d">Enumerating objects... done.</span>',
+             '<span class="g">To github.com:davronovuz/loyiha.git</span>',
+             '   <span class="g">main -> main</span>  <span class="d">('+neu.length+' ta commit yuborildi)</span>']);
+};
+document.getElementById("b-pull").onclick=function(){
+  var neu = r.remote.filter(function(c){ return !r.local.some(function(x){return x.id===c.id;}); });
+  if(!neu.length){ term("t2",['<span class="p">$</span> git pull','<span class="d">Already up to date.</span>']); return; }
+  packet(-1);
+  var mine = r.local.filter(function(c){ return !r.remote.some(function(x){return x.id===c.id;}); });
+  r.local = r.local.filter(function(c){ return r.remote.some(function(x){return x.id===c.id;}); });
+  neu.forEach(function(c){ r.local.push(c); });
+  mine.forEach(function(c){ r.local.push(c); });
+  setTimeout(function(){ drawRepos("pull"); }, RM?0:260);
+  term("t2",['<span class="p">$</span> git pull',
+             '<span class="d">remote: Counting objects... done.</span>',
+             '<span class="g">Fast-forward</span>  <span class="d">'+neu.length+' ta yangi commit olindi</span>',
+             '<span class="d">Endi git push qilsangiz bo\'ladi.</span>']);
+};
+document.getElementById("b-reset2").onclick=function(){
+  r={local:[],remote:[],n:0,m:0}; drawRepos();
+  term("t2",['<span class="d">Boshidan. git commit dan boshlang.</span>']);
+};
+
+/* ============ 3 · BRANCH GRAFI ============ */
+var g = { nodes:[], head:"main", hasFeature:false, col:0 };
+var ROW = { main:112, feature:48 };
+
+function gReset(){
+  g={nodes:[],head:"main",hasFeature:false,col:0};
+  gAdd("main","boshlanish"); gAdd("main","sahifa tayyor");
+  drawGraph(true);
+}
+function gAdd(branch,msg,parents){
+  g.col++;
+  var n={id:hash(),branch:branch,msg:msg,col:g.col,
+         parents:parents||(function(){
+           var last=null;
+           for(var i=g.nodes.length-1;i>=0;i--){ if(g.nodes[i].branch===branch){ last=g.nodes[i].id; break; } }
+           return last?[last]:[];
+         })()};
+  g.nodes.push(n); return n;
+}
+function gx(c){ return 56 + (c-1)*82; }
+function drawGraph(noAnim){
+  var box=document.getElementById("graph"), svg=document.getElementById("glines");
+  Array.prototype.slice.call(box.querySelectorAll(".gnode,.glabel,.head")).forEach(function(n){ n.remove(); });
+  var w = Math.max(520, gx(g.col)+150);
+  box.style.width = w+"px";
+  svg.setAttribute("viewBox","0 0 "+w+" 160");
+  var byId={}; g.nodes.forEach(function(n){ byId[n.id]=n; });
+  var lines="";
+  g.nodes.forEach(function(n){
+    n.parents.forEach(function(pid){
+      var p=byId[pid]; if(!p) return;
+      var x1=gx(p.col), y1=ROW[p.branch], x2=gx(n.col), y2=ROW[n.branch];
+      var col = (n.parents.length>1) ? "var(--accent)" : (n.branch==="feature"?"var(--stage)":"var(--save)");
+      if(y1===y2) lines+='<path d="M'+x1+' '+y1+' H'+x2+'" stroke="'+col+'" stroke-width="2.5" fill="none"/>';
+      else lines+='<path d="M'+x1+' '+y1+' C'+((x1+x2)/2)+' '+y1+' '+((x1+x2)/2)+' '+y2+' '+x2+' '+y2+'" stroke="'+col+'" stroke-width="2.5" fill="none"/>';
+    });
+  });
+  svg.innerHTML=lines;
+  g.nodes.forEach(function(n,i){
+    var cls = n.parents.length>1 ? "gmerge" : (n.branch==="feature"?"gfeat":"gmain");
+    var d=el("div","gnode "+cls, n.id.slice(0,4));
+    d.style.left=gx(n.col)+"px"; d.style.top=ROW[n.branch]+"px";
+    d.title=n.msg;
+    if(i===g.nodes.length-1 && !noAnim && !RM) d.classList.add("pop");
+    box.appendChild(d);
+  });
+  function lastOf(b){ var L=null; g.nodes.forEach(function(n){ if(n.branch===b) L=n; }); return L; }
+  var lm=lastOf("main");
+  if(lm){ var t=el("div","glabel lmain","main"); t.style.left=(gx(lm.col)+22)+"px"; t.style.top=ROW.main+"px"; box.appendChild(t); }
+  if(g.hasFeature){ var lf=lastOf("feature");
+    if(lf){ var t2=el("div","glabel lfeat","feature"); t2.style.left=(gx(lf.col)+22)+"px"; t2.style.top=ROW.feature+"px"; box.appendChild(t2); } }
+  var hb=lastOf(g.head);
+  if(hb){ var h=el("div","head","HEAD"); h.style.left=gx(hb.col)+"px"; h.style.top=(ROW[g.head]-30)+"px"; box.appendChild(h); }
+  document.getElementById("b-branch").disabled = g.hasFeature;
+  document.getElementById("b-tomain").disabled = g.head==="main";
+  document.getElementById("b-merge").disabled = !g.hasFeature || g.head!=="main";
+}
+document.getElementById("b-gcommit").onclick=function(){
+  var msgs = g.head==="feature" ? ["yangi funksiya","tugma qo'shildi","tuzatish"] : ["matn tuzatildi","rang o'zgardi"];
+  var n=gAdd(g.head, msgs[Math.floor(Math.random()*msgs.length)]);
+  drawGraph();
+  term("t3",['<span class="p">$</span> git commit -m "'+n.msg+'"',
+             '<span class="g">['+g.head+' '+n.id+']</span> '+n.msg,
+             '<span class="d">Commit '+(g.head==="feature"?"yon shoxga":"asosiy shoxga")+' qo\'shildi.</span>']);
+};
+document.getElementById("b-branch").onclick=function(){
+  g.hasFeature=true; g.head="feature"; drawGraph();
+  term("t3",['<span class="p">$</span> git switch -c feature',
+             "<span class=\"g\">Switched to a new branch 'feature'</span>",
+             '<span class="d">Yangi shox main\'ning hozirgi nuqtasidan boshlandi.</span>',
+             '<span class="d">Endi git commit qilsangiz, main\'ga tegmaydi.</span>']);
+};
+document.getElementById("b-tomain").onclick=function(){
+  g.head="main"; drawGraph(true);
+  term("t3",['<span class="p">$</span> git switch main',
+             "<span class=\"g\">Switched to branch 'main'</span>",
+             '<span class="d">Fayllaringiz main holatiga qaytdi. feature\'dagi ish yo\'qolmadi.</span>']);
+};
+document.getElementById("b-merge").onclick=function(){
+  var lastF=null, lastM=null;
+  g.nodes.forEach(function(n){ if(n.branch==="feature") lastF=n; if(n.branch==="main") lastM=n; });
+  if(!lastF || !lastM) return;
+  var n=gAdd("main","merge feature",[lastM.id,lastF.id]);
+  g.hasFeature=false; drawGraph();
+  term("t3",['<span class="p">$</span> git merge feature',
+             '<span class="g">Merge made by the \'ort\' strategy.</span>',
+             '<span class="d">Ikki shox birlashdi. feature\'dagi hamma ish endi main\'da.</span>']);
+};
+document.getElementById("b-reset3").onclick=function(){
+  gReset();
+  term("t3",['<span class="d">Boshidan. git switch -c feature dan boshlang.</span>']);
+};
+
+/* ============ 4 · KONFLIKT ============ */
+var STEPS=[
+ {t:"Ikki kishi bitta qatorni o'zgartirdi",
+  b:"Siz <code>main</code> da sarlavhani o'zgartirdingiz. Hamkoringiz ham aynan o'sha qatorni, lekin boshqacha yozdi va GitHub'ga yubordi.",
+  h:'<div class="two"><div><p class="cap">SIZ · lokal</p><div class="code">&lt;h1&gt;<span class="ok">Bizning do\'kon</span>&lt;/h1&gt;</div></div><div><p class="cap">HAMKOR · GitHub</p><div class="code">&lt;h1&gt;<span class="hl">Online market</span>&lt;/h1&gt;</div></div></div>'},
+ {t:"git pull — Git to'xtaydi",
+  b:"Git ikkala o'zgarishni birlashtirmoqchi bo'ladi, lekin bitta qatorda ikkita boshqa matn bor. Qaysi birini tanlashni bilmaydi.",
+  h:'<div class="code"><span class="p">$</span> git pull\nAuto-merging index.html\n<span style="color:#f87171">CONFLICT (content): Merge conflict in index.html</span>\n<span style="color:#f87171">Automatic merge failed; fix conflicts and then commit the result.</span></div>'},
+ {t:"Faylni ochasiz — Git belgi qo'ygan",
+  b:"Git ikkala variantni faylga yozib qo'ygan va chiziqlar bilan ajratgan. Hech narsa yo'qolmagan.",
+  h:'<div class="code"><span class="hl">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>\n  &lt;h1&gt;Bizning do\'kon&lt;/h1&gt;      <span class="p">// sizning variantingiz</span>\n<span class="hl">=======</span>\n  &lt;h1&gt;Online market&lt;/h1&gt;      <span class="p">// hamkorniki</span>\n<span class="hl">&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</span></div><div class="note" style="margin-top:14px"><div><b>Uchta belgi:</b> <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> sizning variantingiz boshi, <code>=======</code> ajratgich, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> hamkorniki oxiri.</div></div>'},
+ {t:"Qo'lda tuzatasiz",
+  b:"Kerakli variantni qoldirasiz, belgilarni <b>butunlay o'chirasiz</b>. Ikkalasini birlashtirib yangi matn yozsangiz ham bo'ladi.",
+  h:'<div class="code">  &lt;h1&gt;<span class="ok">Online market</span>&lt;/h1&gt;</div><div class="note" style="margin-top:14px"><div><b>Eng ko\'p xato:</b> <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> yoki <code>=======</code> belgisi faylda qolib ketadi. Keyin sahifada g\'alati matn chiqadi. Qidirib tekshiring.</div></div>'},
+ {t:"add va commit — tugadi",
+  b:"Tuzatilgan faylni odatdagidek tayyorlaysiz va commit qilasiz. Konflikt yopildi.",
+  h:'<div class="code"><span class="p">$</span> git add index.html\n<span class="p">$</span> git commit -m "konflikt yechildi"\n<span style="color:#4ade80">[main 7c2e9a1]</span> konflikt yechildi\n\n<span class="p">$</span> git push\n<span style="color:#4ade80">   main -> main</span></div>'}
+];
+var ci=0;
+function drawStep(){
+  var s=STEPS[ci], box=document.getElementById("cstage");
+  box.innerHTML='<p class="stitle">'+s.t+'</p><p class="sbody">'+s.b+'</p>'+s.h;
+  if(!RM) box.classList.remove("fade"), void box.offsetWidth, box.classList.add("fade");
+  var pips=document.getElementById("pips"); pips.innerHTML="";
+  STEPS.forEach(function(_,i){
+    var p=el("button","pip",String(i+1));
+    p.setAttribute("aria-current", i===ci?"true":"false");
+    p.onclick=function(){ ci=i; drawStep(); };
+    pips.appendChild(p);
+  });
+  document.getElementById("b-prev").disabled = ci===0;
+  document.getElementById("b-next").disabled = ci===STEPS.length-1;
+}
+document.getElementById("b-next").onclick=function(){ if(ci<STEPS.length-1){ci++;drawStep();} };
+document.getElementById("b-prev").onclick=function(){ if(ci>0){ci--;drawStep();} };
+
+/* ============ boshlang'ich holat ============ */
+z.work=["index.html"];
+drawZones(); drawHist();
+term("t1",['<span class="d">index.html fayli o\'zgartirilgan va ish papkasida turibdi.</span>',
+           '<span class="d">git add . tugmasini bosing.</span>']);
+
+r.local=[{id:hash(),msg:"boshlanish"}]; r.remote=[r.local[0]];
+drawRepos();
+term("t2",['<span class="d">Bitta commit bor va u GitHub\'da ham mavjud — hammasi bir xil.</span>']);
+
+gReset();
+term("t3",['<span class="d">main shoxida ikkita commit bor. git switch -c feature ni bosing.</span>']);
+
+drawStep();
+</script>
+
+</body>
+</html>
